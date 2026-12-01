@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width ,initial-scale=1.0">
+        <title>Register</title>
+        <style>
+            *{
+                box-sizing: border-box;
+            }
+            body{
+                margin:0;
+                min-height: 100vh;
+                font-family:'Trebuchet MS', 'Lucida Sans Unicode', 'Lucida Grande', 'Lucida Sans', Arial, sans-serif ;
+                color:#fff;
+                display: flex;
+                flex-direction: column;
+                background-image:
+                linear-gradient(rgba(18, 32, 46, 0.52), rgba(18, 32, 46, 0.62)),
+                url("pexels-liv-finn-770159232-34052441.jpg");
+                background-position: center;
+                background-size: cover;
+                background-repeat: no-repeat;
+                background-attachment: fixed;
+            }
+            header{
+                padding: 16px 24px;
+                background: rgba(255, 255, 255, 0.14);
+                border-bottom:1px solid rgba(255, 255, 255, 0.28) ;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            h1{
+                margin: 0;
+                font-size: 1.35rem;
+            }
+            nav a{
+                margin-left: 14px;
+                color: white;
+                font-weight: bold;
+                text-decoration: none;
+            }
+            nav a:hover{
+                text-decoration: underline;
+                color: #a8d4f5;
+            }
+            main{
+                flex: 1;
+                width:100%;
+                max-width: 420px;
+                margin: auto;
+                padding: 24px 18px;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+            }
+            #error-banner{
+                display: none;
+                background:rgba(183, 28, 28, 0.88) ;
+                color: #fff;
+                border: 1px solid rgba(255, 190, 190, 0.6);
+                border-radius:10px ;
+                padding: 10px 14px;
+                margin-bottom: 14px;
+                font-size: 0.92rem;
+            }
+            section{
+                border:1px solid rgba(255, 255, 255, 0.16);
+                width:100%;
+                background:rgba(255, 255, 255, 0.16) ;
+                backdrop-filter: blur(7px);
+                border-radius: 16px;
+                padding: 28px 32px;
+                box-shadow:0 14px 36px rgba(0, 0, 0, 0.25) ;
+            }
+            h2{
+                margin: 0 0 18px;
+                font-size: 1.75rem;
+                text-shadow:0 1px 6px rgba(0, 0, 0, 0.25) ;
+                text-align: center;
+            }
+            fieldset{
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+            label{
+                display: block;
+                margin-bottom: 6px;
+                font-size: 0.9rem;
+                font-weight: bold;
+                color: rgba(255, 255, 255, 0.95);
+            }
+            input[type='text'],input[type='password']{
+                width:100%;
+                padding:11px 14px;
+                margin-bottom: 14px;
+                border-radius: 12px;
+                border:1px solid rgba(255, 255, 255, 0.45);
+                background:rgba(255, 255, 255, 0.14) ;
+                color:#fff;
+                font-size: 1rem;
+            }
+            input::placeholder{
+                color:rgba(255, 255, 255, 0.68) ;
+            }
+            input:focus{
+                outline:none;
+                border-color: #fff ;
+                background:rgba(255, 255, 255, 0.22) ;
+            }
+            #error-msg{
+                color:#ffd6d6;
+                font-size: 0.9rem;
+                margin-bottom: 12px;
+                text-shadow:0 1px 3px rgba(0, 0, 0, 0.45) ;
+            }
+            button[type='submit']{
+                width:100%;
+                padding: 12px 16px;
+                border:none;
+                border-radius: 12px;
+                background:linear-gradient(90deg, #4b7fa4, #2f5c7d) ;
+                color:#fff;
+                font-size:1rem;
+                font-weight:bold;
+                cursor:pointer;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            }
+            button[type='submit']:hover{
+                background: linear-gradient(90deg, #5a90b8, #386b91);
+            }
+            button[type='submit']:disabled{
+                background: rgba(255, 255, 255, 0.25);
+                color: rgba(255, 255, 255, 0.65);
+                box-shadow: none;
+                cursor: not-allowed;
+            }
+            .subtitle{
+                width:100%;
+                margin: 18px 0 0;
+                text-align: center;
+                font-size: 0.92rem;
+                color: rgba(255, 255, 255, 0.9); 
+            }
+            section a{
+                color:#fff;
+                font-weight: bold;
+                text-decoration: underline;
+            }
+            section a:hover{
+                color: #a8d4f5;
+            }
+
+
+        </style>
+    </head>
+    <body>
+        <header>
+            <h1>Campus Marketplace</h1>
+            <nav>
+                <a href="../index.html">Products</a>
+                <a href="login.html">Login</a>
+            </nav>
+        </header>
+        <main>
+            <div id="error-banner" role="alert"></div>
+            <section>
+                <h2>Register</h2>
+                <form id="register-form">
+                    <fieldset>
+                        <label for="username" >Username</label>
+                        <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                        <label for="password">Password</label>
+                        <input type="password" id="password" name="password" placeholder="Create a password" required>
+                        <div id="error-msg"></div>
+                        <button type="submit">Register</button>
+                    </fieldset>
+                </form>
+                <p class="subtitle">Already have an account? <a href="login.html">Login</a></p>
+            </section>
+        </main>
+        <script src="../app.js"></script>
+        <script src="auth.js"></script>
+
+    </body>
+</html>
