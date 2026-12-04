@@ -1,40 +1,51 @@
-const errorMsg = document.getElementById('error-msg');
-const loginForm =document.getElementById('login-form');
-const registerForm=document.getElementById('register-form');
+let errorMsg = document.getElementById('error-msg');
+let loginForm = document.getElementById('login-form');
+let regForm = document.getElementById('register-form');
 
 function setError(message){
-    if(errorMsg){
-        errorMsg.textContent= message || "";
-    }
+    if(errorMsg)
+        errorMsg.textContent= message || '';
 }
 
 function formatValidationFields(fields){
-   if(fields && fields.username){
-    return "Username: "+fields.username;
-   }
-   else if(fields && fields.password){
-    return 'Password: '+ fields.password;
-   }
-   else
-   return'Please check your input';
+    if(fields && fields.username){
+        return 'Username: '+fields.username;
+    }
+    else if (fields && fields.password){
+        return 'Password: '+ fields.password;
+    }
+    else
+        return 'Please check your input';
 }
 
 if(loginForm){
-    loginForm.addEventListener('submit',function(e){
+    loginForm.addEventListener('submit', function(e){
         e.preventDefault();
         setError('');
-        const username = document.getElementById('username').value.trim();
-        const passworrd = document.getElementById('password').value;
-        apiFetch('/api/auth/login', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'same-origin',
-          body: JSON.stringify({ username, password })
-       }).then(function (res) {
-          if (!res) return;
+        
+        let username = document.getElementById('username').value.trim();
+        let password = document.getElementById('password').value;
 
-          res.json().then(function(data){
-            i
-          })
-    
+        apiFetch('/api/auth/login' ,{
+            method:'POST',
+            headers:{'Content-Type': 'application/json'},
+            credentials :'same-origin',
+            body: JSON.stringify({ username , password})
+        }) .then(function(res){
+            if(!res) return;
+            res.json().then(function(data){
+                if(res.status===200){
+                    window.location.href= '../index.html';
+
+                }
+                else if (res.status===422){
+                    setError(formatValidationFields(data.fields))
+                }
+                else
+                    setError('Invalid username or password')
+            });
+        });
+
+    }) ;
 }
+
