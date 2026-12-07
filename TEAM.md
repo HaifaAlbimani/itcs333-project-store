@@ -7,7 +7,7 @@
 | 20XXXXXX |  | m2_catalog |
 | 20XXXXXX |  | m3_cart |
 | 202309703 | Zahra Ayoob | m4_orders |
-| 20XXXXXX |  | m5_admin |
+| 202306377 | Hanin Abdulhakeem | m5_admin |
 
 ## Weekly contribution log (optional)
 | Week | Student | What I did (module, files, PRs) |
