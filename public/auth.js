@@ -48,4 +48,34 @@ if(loginForm){
 
     }) ;
 }
+if (regForm){
+    regForm.addEventListener('submit',function(e){
+        e.preventDefault();
+        setError('');
+
+        let username= document.getElementById('username').value.trim();
+        let password = document.getElementById('password').value;
+
+        apiFetch('/api/auth/register',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            credentials: 'same-origin',
+            body: JSON.stringify({username,password})
+        }).then(function(res){
+            if(!res)
+                return;
+
+            res.json().then(function(data){
+                if(res.status===200|| res.status===201){
+                    window.location.href='login.html';
+                }
+                else if(res.status===422)
+                    setError(formatValidationFields(data.fields))
+                else
+                    setError('Registration failed.')
+            })
+        })
+    })
+
+}
 
