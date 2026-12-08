@@ -13,3 +13,4 @@ $rest = $GLOBALS['__route']['rest'] ?? '';
 // TODO: implement your module's endpoints here (see contracts/).
 
 send_error(501, 'NOT_IMPLEMENTED', ['module' => 'm1_auth', 'rest' => $rest]);
+ 
