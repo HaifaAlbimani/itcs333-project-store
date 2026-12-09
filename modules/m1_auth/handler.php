@@ -120,6 +120,9 @@ if ($rest === '/register' && $method === 'POST') {
 
 
 if ($rest === '/me' && $method === 'GET') {
+    if (session_status() !== PHP_SESSION_ACTIVE) {
+        @session_start();
+    }
     $userId = $_SESSION['user_id'] ?? null;
     if (!$userId) {
         send_error(401, 'UNAUTHORIZED');
