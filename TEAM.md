@@ -3,7 +3,7 @@
 ## Members & module allocation
 | Student ID | Name | Module(s) owned |
 |---|---|---|
-| 20XXXXXX |  | m1_auth |
+| 202409150 | Zahraa Mohammed Kadhem | m1_auth |
 | 20XXXXXX |  | m2_catalog |
 | 202407656 | Nawraa Almoathen  | m3_cart |
 | 202309703 | Zahra Ayoob | m4_orders |
