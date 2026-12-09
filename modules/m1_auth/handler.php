@@ -77,7 +77,7 @@ if ($rest === '/register' && $method === 'POST') {
 
 
     $hash = password_hash($password,PASSWORD_DEFAULT);
-    $newId = db_insert_and_get_id($pdo,'users',[
+    $newId = (int)db_insert_and_get_id($pdo,'users',[
         'username' => $username,
         'password_hash' => $hash,
         'is_admin' =>0,
@@ -86,13 +86,16 @@ if ($rest === '/register' && $method === 'POST') {
     $_SESSION['username']=$username;
     $_SESSION['is_admin'] =0;
 
-    send_json(201,[
-        'message' =>'Registration successful.',
-        'user' =>[
+       send_json(201, [
+        'message' => 'Registration successful.',
+        'id' => $newId,
+        'username' => $username,
+        'is_admin' => 0,
+        'user' => [
             'id' => $newId,
             'username' => $username,
-            'is_admin' =>0,
-        ]
+            'is_admin' => 0,
+        ],
     ]);
 
 }
