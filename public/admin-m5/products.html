@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin - Products</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #222; }
+    header { background: #1a4f8a; color: #fff; padding: 16px 24px; display: flex;
+      justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 20px; }
+    header a { color: #fff; text-decoration: none; margin-left: 16px; }
+    header a:hover { text-decoration: underline; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .card h2 { margin-top: 0; font-size: 18px; }
+
+    .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
+      padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; display: none; }
+    #message { display: none; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    #message.ok { display: block; background: #e8f5e9; color: #1b5e20; }
+    #message.bad { display: block; background: #fdecea; color: #b71c1c; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field label { display: block; font-size: 14px; margin-bottom: 4px; }
+    .field input, .field select { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+    .err { color: #b71c1c; font-size: 13px; display: block; min-height: 16px; }
+
+    button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .btn { background: #1a4f8a; color: #fff; }
+    .btn:hover { background: #143d6b; }
+    .btn-gray { background: #e0e6ee; }
+    .btn-small { padding: 5px 10px; background: #e8f0fb; color: #1a4f8a; }
+    .btn-danger { background: #fdecea; color: #b71c1c; }
+
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e3e8ef; }
+    th { background: #f0f4fa; }
+    tr:hover td { background: #fafcff; }
+
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace - Admin</h1>
+    <nav>
+      <a href="products.html">Products</a>
+      <a href="sales.html">Sales report</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="error-banner" class="error-banner"></div>
+    <div id="message"></div>
+
+    <!-- نموذج الإضافة والتعديل -->
+    <!-- Add / edit form -->
+    <div class="card">
+      <h2 id="form-title">Add product</h2>
+      <form id="product-form">
+        <input type="hidden" id="product-id">
+        <div class="grid">
+          <div class="field">
+            <label for="category">Category</label>
+            <select id="category"></select>
+            <span class="err" id="err-category_id"></span>
+          </div>
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name">
+            <span class="err" id="err-name"></span>
+          </div>
+          <div class="field">
+            <label for="price">Price</label>
+            <input type="number" step="0.01" id="price">
+            <span class="err" id="err-price"></span>
+          </div>
+          <div class="field">
+            <label for="stock">Stock</label>
+            <input type="number" id="stock">
+            <span class="err" id="err-stock"></span>
+          </div>
+        </div>
+        <br>
+        <button type="submit" class="btn">Save</button>
+        <button type="button" id="cancel" class="btn-gray">Cancel</button>
+      </form>
+    </div>
+
+    <!-- جدول المنتجات -->
+    <!-- Products table -->
+    <div class="card">
+      <h2>Products</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>ID</th><th>Name</th><th>Price</th><th>Stock</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="list"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+
+  <script src="../app.js"></script>
+  <script>
+    let products = [];
+    const form = document.getElementById('product-form');
+    form.addEventListener('submit', saveProduct);
+    document.getElementById('cancel').addEventListener('click', resetForm);
+    document.getElementById('list').addEventListener('click', handleClick);
+
+    loadCategories();
+    fetchAndDisplayProducts();
+
+    // عرض رسالة (نجاح أو خطأ)
+    // Show a message (success or error)
+    function showMessage(text, isSuccess = false) {
+      const box = document.getElementById('message');
+      box.textContent = text;
+      box.className = isSuccess ? 'ok' : 'bad';
+    }
+
+    // مسح أخطاء الحقول
+    // Clear field errors
+    function clearErrors() {
+      document.querySelectorAll('.err').forEach(function (s) { s.textContent = ''; });
+    }
+
+    // تحميل التصنيفات
+    // Load categories
+    async function loadCategories() {
+      const res = await apiFetch('/api/catalog/categories');
+      if (!res || res.status !== 200) return;
+      const result = await res.json();
+      const select = document.getElementById('category');
+      result.data.forEach(function (c) {
+        select.innerHTML += `<option value="${c.id}">${escapeHtml(c.name)}</option>`;
+      });
+    }
+
+    // تحميل المنتجات وعرضها
+    // Load and show products
+    async function fetchAndDisplayProducts() {
+      const res = await apiFetch('/api/catalog/products');
+      if (!res || res.status !== 200) return;
+      const result = await res.json();
+      products = result.data;
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      products.forEach(function (p) {
+        list.innerHTML += `
+          <tr>
+            <td>${p.id}</td>
+            <td>${escapeHtml(p.name)}</td>
+            <td>$${Number(p.price).toFixed(2)}</td>
+            <td>${p.stock}</td>
+            <td>
+              <button class="btn-small" data-action="edit" data-id="${p.id}">Edit</button>
+              <button class="btn-small btn-danger" data-action="delete" data-id="${p.id}">Delete</button>
+            </td>
+          </tr>`;
+      });
+    }
+
+    // أزرار التعديل والحذف
+    // Edit and delete buttons
+    function handleClick(e) {
+      const id = e.target.dataset.id;
+      if (e.target.dataset.action === 'edit') {
+        const p = products.find(function (x) { return x.id == id; });
+        document.getElementById('product-id').value = p.id;
+        document.getElementById('category').value = p.category_id;
+        document.getElementById('name').value = p.name;
+        document.getElementById('price').value = p.price;
+        document.getElementById('stock').value = p.stock;
+        document.getElementById('form-title').textContent = 'Edit product #' + p.id;
+        window.scrollTo(0, 0);
+      } else if (e.target.dataset.action === 'delete') {
+        removeProduct(id);
+      }
+    }
+
+    function resetForm() {
+      form.reset();
+      document.getElementById('product-id').value = '';
+      document.getElementById('form-title').textContent = 'Add product';
+      clearErrors();
+    }
+
+    // إضافة أو تعديل منتج
+    // Create or update a product
+    async function saveProduct(e) {
+      e.preventDefault();
+      clearErrors();
+      const id = document.getElementById('product-id').value;
+      const stock = document.getElementById('stock').value.trim();
+
+      const data = {
+        category_id: parseInt(document.getElementById('category').value),
+        name: document.getElementById('name').value.trim(),
+        price: parseFloat(document.getElementById('price').value)
+      };
+      if (stock != '') data.stock = parseInt(stock);
+
+      const url = id ? '/api/admin/products/' + id : '/api/admin/products';
+      const res = await apiFetch(url, {
+        method: id ? 'PUT' : 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      if (!res) return;
+
+      if (res.status === 200 || res.status === 201) {
+        showMessage('Product saved.', true);
+        resetForm();
+        fetchAndDisplayProducts();
+      } else if (res.status === 422) {
+        const result = await res.json();
+        for (const key in result.fields) {
+          document.getElementById('err-' + key).textContent = result.fields[key];
+        }
+        showMessage('Please fix the highlighted fields.');
+      } else if (res.status === 403) {
+        showMessage('Admins only. Please log in with an admin account.');
+      } else {
+        showMessage('Error: ' + res.status);
+      }
+    }
+
+    // حذف منتج
+    // Delete a product
+    async function removeProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      const res = await apiFetch('/api/admin/products/' + id, { method: 'DELETE' });
+      if (!res) return;
+      if (res.status === 200) {
+        showMessage('Product deleted.', true);
+        fetchAndDisplayProducts();
+      } else if (res.status === 403) {
+        showMessage('Admins only. Please log in with an admin account.');
+      } else {
+        showMessage('Could not delete this product.');
+      }
+    }
+  </script>
+</body>
+</html>
