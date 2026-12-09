@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Campus Marketplace - Admin | Sales report</title>
+  <style>
+    :root {
+      --nav-bg: #16498a;
+      --nav-active: rgba(255, 255, 255, 0.16);
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --primary: #16498a;
+      --primary-hover: #103769;
+      --del-bg: #fee2e2;
+      --del-text: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .topbar {
+      background-color: var(--nav-bg);
+      color: #ffffff;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .nav a {
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav a:hover {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    .nav a.active {
+      background-color: var(--nav-active);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 20px auto;
+      padding: 0 14px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeSlide 0.25s ease-out;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background-color: var(--del-bg);
+      color: var(--del-text);
+      word-break: break-word;
+    }
+
+    .alert.show {
+      display: block;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+
+    .revenue-label {
+      margin: 0 0 8px;
+      font-size: 0.88rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .revenue-value {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .btn-refresh {
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 7px 12px;
+      border: none;
+      border-radius: 8px;
+      background-color: var(--primary);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background-color 0.18s ease, opacity 0.18s ease;
+    }
+
+    .btn-refresh:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-refresh:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    thead th {
+      background-color: var(--surface-soft);
+      color: var(--text);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    tbody tr:hover {
+      background-color: #f8fafc;
+    }
+
+    .empty-row {
+      text-align: center;
+      color: var(--muted);
+      padding: 18px 12px;
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 10px 12px;
+      }
+
+      .brand {
+        font-size: 0.95rem;
+      }
+
+      .nav a {
+        font-size: 0.8rem;
+        padding: 5px 8px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      thead th,
+      tbody td {
+        padding: 9px 8px;
+        font-size: 0.84rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="brand">Campus Marketplace - Admin</h1>
+      <nav class="nav" aria-label="Main navigation">
+        <a href="products.html">Products</a>
+        <a href="sales.html" class="active">Sales report</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="status-banner" class="alert" role="status" aria-live="polite"></div>
+
+    <section class="card">
+      <p class="revenue-label">Total revenue</p>
+      <p class="revenue-value" id="revenue-val">-</p>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Orders</h2>
+        <button type="button" class="btn-refresh" id="refresh-btn">Refresh</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Order</th>
+              <th>User</th>
+              <th>Total</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody id="orders-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const banner = document.getElementById('status-banner');
+      const revVal = document.getElementById('revenue-val');
+      const tbody = document.getElementById('orders-tbody');
+      const refreshBtn = document.getElementById('refresh-btn');
+
+      function showBanner(msg) {
+        banner.textContent = msg;
+        banner.className = 'alert show';
+      }
+
+      function clearBanner() {
+        banner.textContent = '';
+        banner.className = 'alert';
+      }
+
+      function renderEmpty(text) {
+        tbody.innerHTML = '';
+        const tr = document.createElement('tr');
+        const td = document.createElement('td');
+        td.colSpan = 4;
+        td.className = 'empty-row';
+        td.textContent = text;
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      }
+
+      async function loadSales() {
+        clearBanner();
+        refreshBtn.disabled = true;
+
+        try {
+          const res = await fetch('/api/admin/reports/sales', {
+            method: 'GET',
+            headers: { Accept: 'application/json' },
+            credentials: 'include',
+          });
+
+          if (res.status === 403) {
+            revVal.textContent = '-';
+            tbody.innerHTML = '';
+            showBanner('Admins only. Please log in with an admin account.');
+            return;
+          }
+
+          const raw = await res.text();
+          let data;
+          try {
+            data = JSON.parse(raw);
+          } catch (_) {
+            revVal.textContent = '-';
+            renderEmpty('Unable to load orders.');
+            showBanner(`Unexpected response (${res.status}).`);
+            return;
+          }
+
+          if (!res.ok) {
+            revVal.textContent = '-';
+            renderEmpty('Unable to load orders.');
+            showBanner(data.error || `Error (${res.status}).`);
+            return;
+          }
+
+          const revNum = Number(data.revenue);
+          revVal.textContent = Number.isFinite(revNum) ? `$${revNum.toFixed(2)}` : (data.revenue ?? '-');
+
+          const rows = Array.isArray(data.data) ? data.data : [];
+          if (rows.length === 0) {
+            renderEmpty('No orders found.');
+            return;
+          }
+
+          tbody.innerHTML = '';
+          rows.forEach((row) => {
+            const tr = document.createElement('tr');
+            const totalNum = Number(row.total);
+            const totalText = Number.isFinite(totalNum) ? `$${totalNum.toFixed(2)}` : row.total;
+
+            [row.order_id, row.user_id, totalText, row.created_at].forEach((val) => {
+              const td = document.createElement('td');
+              td.textContent = val;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+        } catch (err) {
+          revVal.textContent = '-';
+          renderEmpty('Unable to load orders.');
+          showBanner(`Network error: ${err.message}`);
+        } finally {
+          refreshBtn.disabled = false;
+        }
+      }
+
+      refreshBtn.addEventListener('click', loadSales);
+      loadSales();
+    });
+  </script>
+</body>
+</html>
