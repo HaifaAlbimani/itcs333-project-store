@@ -117,7 +117,7 @@ if ($rest === '/register' && $method === 'POST') {
         ]
     ]);
 
-}
+
 
 if ($rest === '/me' && $method === 'GET') {
     $userId = $_SESSION['user_id'] ?? null;
