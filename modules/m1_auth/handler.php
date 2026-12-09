@@ -73,29 +73,7 @@ if ($rest === '/register' && $method === 'POST') {
         send_error(422, 'VALIDATION', ['fields' => $fields]);
     }
 
-    $hash = password_hash($password, PASSWORD_DEFAULT);
-    $newId = (int)db_insert_and_get_id($pdo, 'users', [
-        'username' => $username,
-        'password_hash' => $hash,
-        'is_admin' => 0,
-    ]);
 
-    $_SESSION['user_id'] = $newId;
-    $_SESSION['username'] = $username;
-    $_SESSION['is_admin'] = 0;
-
-    send_json(201, [
-        'message' => 'Registration successful.',
-        'id' => $newId,
-        'username' => $username,
-        'is_admin' => 0,
-        'user' => [
-            'id' => $newId,
-            'username' => $username,
-            'is_admin' => 0,
-        ],
-    ]);
-}
 
 
     $hash = password_hash($password,PASSWORD_DEFAULT);
@@ -117,7 +95,7 @@ if ($rest === '/register' && $method === 'POST') {
         ]
     ]);
 
-
+}
 
 if ($rest === '/me' && $method === 'GET') {
     if (session_status() !== PHP_SESSION_ACTIVE) {
