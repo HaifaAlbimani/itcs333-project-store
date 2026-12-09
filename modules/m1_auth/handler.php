@@ -53,6 +53,17 @@ if ($rest === '/register' && $method === 'POST') {
     $password = (string)($input['password'] ?? '');
     $isAdmin = !empty($input['is_admin']) ? 1 : 0;
 
+    if ($username === '') {
+        send_error(422, 'VALIDATION', ['fields' => ['username' => 'required']]);
+    } 
+
+     $pdo = db();
+    $check = $pdo->prepare('SELECT id FROM users WHERE username = ?');
+    $check->execute([$username]);
+    if ($check->fetch()) {
+        send_error(409, 'USERNAME_TAKEN');
+    }
+
     $fields = [];
     if ($username === '') {
         $fields['username'] = 'required';
@@ -68,13 +79,7 @@ if ($rest === '/register' && $method === 'POST') {
         send_error(422, 'VALIDATION', ['fields' => $fields]);
     }
 
-    $pdo = db();
-    $check = $pdo->prepare('SELECT id FROM users WHERE username = ?');
-    $check->execute([$username]);
-    if ($check->fetch()) {
-        send_error(409, 'USERNAME_TAKEN');
-    }
-
+   
    $newId = (int)db_insert_and_get_id($pdo, 'users', [
         'username' => $username,
         'password_hash' => password_hash($password, PASSWORD_DEFAULT),
