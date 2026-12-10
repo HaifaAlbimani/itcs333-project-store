@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Campus Marketplace - Cart</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f7fb; color: #222; }
+    header { background: #1a4f8a; color: #fff; padding: 16px 24px; display: flex;
+      justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 20px; }
+    header a { color: #fff; text-decoration: none; margin-left: 16px; }
+    header a:hover { text-decoration: underline; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.1); }
+    .card h2 { margin-top: 0; font-size: 18px; }
+
+    #message { display: none; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; }
+    #message.ok { display: block; background: #e8f5e9; color: #1b5e20; }
+    #message.bad { display: block; background: #fdecea; color: #b71c1c; }
+
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .field label { display: block; font-size: 14px; margin-bottom: 4px; }
+    .field input { width: 100%; padding: 8px; border: 1px solid #ccc; border-radius: 6px; }
+
+    button { padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; }
+    .btn { background: #1a4f8a; color: #fff; }
+    .btn:hover { background: #143d6b; }
+    .btn-gray { background: #e0e6ee; }
+    .btn-small { padding: 5px 10px; background: #e8f0fb; color: #1a4f8a; }
+    .btn-danger { background: #fdecea; color: #b71c1c; }
+
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { padding: 10px; text-align: left; border-bottom: 1px solid #e3e8ef; }
+    th { background: #f0f4fa; }
+    tr:hover td { background: #fafcff; }
+    .summary { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+
+    @media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Campus Marketplace - Cart</h1>
+    <nav>
+      <a href="../index.html">Storefront</a>
+      <a href="cart.html">My Cart</a>
+    </nav>
+  </header>
+
+  <main>
+    <div id="message"></div>
+
+    <div class="card">
+      <h2>Add item to cart</h2>
+      <form id="add-form">
+        <div class="grid">
+          <div class="field">
+            <label for="product-id">Product ID</label>
+            <input type="number" id="product-id" min="1" required>
+          </div>
+          <div class="field">
+            <label for="qty">Quantity</label>
+            <input type="number" id="qty" value="1" min="1" required>
+          </div>
+        </div>
+        <br>
+        <button type="submit" class="btn">Add to cart</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Cart items</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Item ID</th>
+              <th>Product</th>
+              <th>Unit Price</th>
+              <th>Qty</th>
+              <th>Subtotal</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="cart-list"></tbody>
+        </table>
+      </div>
+      <div class="summary">
+        <strong>Total: $<span id="cart-total">0.00</span></strong>
+        <button type="button" id="clear-btn" class="btn-gray">Clear cart</button>
+      </div>
+    </div>
+  </main>
+
+  <script src="../app.js"></script>
+  <script>
+    document.getElementById('add-form').addEventListener('submit', addItem);
+    document.getElementById('clear-btn').addEventListener('click', clearCart);
+    document.getElementById('cart-list').addEventListener('click', handleTableClick);
+    document.getElementById('cart-list').addEventListener('change', handleQtyChange);
+
+    loadCart();
+
+    function showMessage(text, isSuccess = false) {
+      const box = document.getElementById('message');
+      box.textContent = text;
+      box.className = isSuccess ? 'ok' : 'bad';
+    }
+
+    async function loadCart() {
+      const res = await apiFetch('/api/cart');
+      const list = document.getElementById('cart-list');
+      list.innerHTML = '';
+
+      if (!res) return;
+      if (res.status === 401) {
+        showMessage('Please log in first to view your cart.');
+        document.getElementById('cart-total').textContent = '0.00';
+        return;
+      }
+      if (res.status !== 200) {
+        showMessage('Could not load cart.');
+        return;
+      }
+
+      const result = await res.json();
+      const items = result.items || [];
+      items.forEach(function (item) {
+        const label = item.name ? escapeHtml(item.name) : ('#' + item.product_id);
+        list.innerHTML += `
+          <tr>
+            <td>${item.id}</td>
+            <td>${label}</td>
+            <td>$${Number(item.unit_price).toFixed(2)}</td>
+            <td><input type="number" value="${item.qty}" min="1" style="width:70px" data-id="${item.id}"></td>
+            <td>$${Number(item.subtotal).toFixed(2)}</td>
+            <td><button class="btn-small btn-danger" data-action="delete" data-id="${item.id}">Remove</button></td>
+          </tr>`;
+      });
+      document.getElementById('cart-total').textContent = Number(result.total || 0).toFixed(2);
+    }
+
+    async function addItem(e) {
+      e.preventDefault();
+      const product_id = parseInt(document.getElementById('product-id').value);
+      const qty = parseInt(document.getElementById('qty').value);
+
+      const res = await apiFetch('/api/cart/items', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ product_id, qty })
+      });
+      if (!res) return;
+
+      if (res.status === 200 || res.status === 201) {
+        showMessage('Item added to cart.', true);
+        document.getElementById('add-form').reset();
+        document.getElementById('qty').value = 1;
+        loadCart();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showMessage(err.error?.message || 'Could not add item.');
+      }
+    }
+
+    async function handleQtyChange(e) {
+      if (e.target.tagName !== 'INPUT') return;
+      const id = e.target.dataset.id;
+      const qty = parseInt(e.target.value);
+      const res = await apiFetch('/api/cart/items/' + id, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ qty })
+      });
+      if (!res) return;
+
+      if (res.status === 200) {
+        showMessage('Quantity updated.', true);
+        loadCart();
+      } else {
+        const err = await res.json().catch(() => ({}));
+        showMessage(err.error?.message || 'Could not update quantity.');
+        loadCart();
+      }
+    }
+
+    async function handleTableClick(e) {
+      if (e.target.dataset.action !== 'delete') return;
+      const id = e.target.dataset.id;
+      const res = await apiFetch('/api/cart/items/' + id, { method: 'DELETE' });
+      if (!res) return;
+
+      if (res.status === 200) {
+        showMessage('Item removed.', true);
+        loadCart();
+      } else {
+        showMessage('Could not remove item.');
+      }
+    }
+
+    async function clearCart() {
+      const res = await apiFetch('/api/cart', { method: 'DELETE' });
+      if (!res) return;
+
+      if (res.status === 200) {
+        showMessage('Cart cleared.', true);
+        loadCart();
+      } else {
+        showMessage('Could not clear cart.');
+      }
+    }
+  </script>
+</body>
+</html>
