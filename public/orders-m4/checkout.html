@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+</head>
+<body>
+    <h1>Checkout</h1>
+    <button id="checkoutBtn">Place Order</button>
+    <div id="message"></div>
+
+    <script>
+        document.getElementById('checkoutBtn').addEventListener('click', async () => {
+            const res = await fetch('/api/orders', { method: 'POST' });
+            const data = await res.json();
+            const msg = document.getElementById('message');
+
+            if (res.status === 201) {
+                msg.innerText = "Order placed! ID: " + data.id + ", Total: " + data.total;
+            } else {
+                msg.innerText = "Error: " + (data.error || "Something went wrong");
+            }
+        });
+    </script>
+</body>
+</html>
