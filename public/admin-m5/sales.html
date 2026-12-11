@@ -20,9 +20,7 @@
       --del-text: #b91c1c;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html {
       scroll-behavior: smooth;
@@ -258,6 +256,8 @@
     <div class="topbar-inner">
       <h1 class="brand">Campus Marketplace - Admin</h1>
       <nav class="nav" aria-label="Main navigation">
+        <a href="../index.html">Store</a>
+        <a href="../m1.auth/login.html">Login</a>
         <a href="products.html">Products</a>
         <a href="sales.html" class="active">Sales report</a>
       </nav>
@@ -330,13 +330,13 @@
           const res = await fetch('/api/admin/reports/sales', {
             method: 'GET',
             headers: { Accept: 'application/json' },
-            credentials: 'include',
+            credentials: 'same-origin',
           });
 
-          if (res.status === 403) {
+          if (res.status === 401 || res.status === 403) {
             revVal.textContent = '-';
             tbody.innerHTML = '';
-            showBanner('Admins only. Please log in with an admin account.');
+            showBanner('Admins only. Please log in via ../m1.auth/login.html with an admin account.');
             return;
           }
 
