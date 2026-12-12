@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Order History</title>
+</head>
+<body>
+    <h1>My Orders</h1>
+    <div id="ordersList">Loading...</div>
+
+    <script>
+        fetch('/api/orders')
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById('ordersList');
+                if (!data.data || data.data.length === 0) {
+                    list.innerHTML = "<p>No orders yet.</p>";
+                    return;
+                }
+                let html = "<ul>";
+                data.data.forEach(o => {
+                    html += `<li>Order #${o.id} - Total: ${o.total}</li>`;
+                });
+                html += "</ul>";
+                list.innerHTML = html;
+            })
+            .catch(err => {
+                document.getElementById('ordersList').innerText = "Error loading orders";
+            });
+    </script>
+</body>
+</html>
