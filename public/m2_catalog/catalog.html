@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Browse the product catalog.">
-  <link rel="stylesheet" href="styl.css">
+  <link rel="stylesheet" href="style.css">
   <title>Product Catalog</title>
   
 </head>
@@ -19,7 +19,8 @@
 
     <section class="search">
       <h2>Search</h2>
-      <form method="get" action="/api/catalog/products">
+      <form id="search-form" method="get" action="/api/catalog/products">
+
         <fieldset>
           <legend>Find Products</legend>
 
@@ -55,5 +56,6 @@
   </footer>
 
   <script src="/app.js"></script>
+  <script src="catalog.js"></script>
 </body>
 </html>
