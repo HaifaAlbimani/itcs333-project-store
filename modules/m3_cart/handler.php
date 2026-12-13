@@ -38,7 +38,7 @@ switch (true) {
         send_json(200, ['data' => $lines, 'total' => $total]);
     }
 
-    case $method === 'POST' && $rest === '': {
+    case $method === 'POST' && ( $rest === '' || $rest === '/items') : {
         $uid = m3_require_user();
         $b = json_body();
         $pid = param_id(isset($b['product_id']) ? (string) $b['product_id'] : null);

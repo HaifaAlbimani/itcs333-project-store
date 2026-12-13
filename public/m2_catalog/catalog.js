@@ -1,3 +1,9 @@
+function hideBanner() {
+  const banner = document.getElementById('banner') || document.querySelector('.banner, .hero');
+  if (banner) {
+    banner.style.display = 'none';
+  }
+}
 async function searchProducts(event) {
   event.preventDefault();
   hideBanner();
