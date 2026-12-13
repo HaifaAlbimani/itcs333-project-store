@@ -47,7 +47,8 @@
     <h1>Campus Marketplace - Cart</h1>
     <nav>
       <a href="../index.html">Storefront</a>
-      <a href="cart.html">My Cart</a>
+      <a href="../orders-m4/checkout.html">Checkout</a>
+      <a href="../orders-m4/history.html">My Orders</a>
     </nav>
   </header>
 
@@ -98,6 +99,8 @@
 
   <script src="../app.js"></script>
   <script>
+    let currentItems = [];
+
     document.getElementById('add-form').addEventListener('submit', addItem);
     document.getElementById('clear-btn').addEventListener('click', clearCart);
     document.getElementById('cart-list').addEventListener('click', handleTableClick);
@@ -128,9 +131,9 @@
       }
 
       const result = await res.json();
-      const items = result.items || [];
-      items.forEach(function (item) {
-        const label = item.name ? escapeHtml(item.name) : ('#' + item.product_id);
+      currentItems = result.data || result.items || [];
+      currentItems.forEach(function (item) {
+        const label = item.name ? escapeHtml(item.name) : ('Product #' + item.product_id);
         list.innerHTML += `
           <tr>
             <td>${item.id}</td>
@@ -149,7 +152,7 @@
       const product_id = parseInt(document.getElementById('product-id').value);
       const qty = parseInt(document.getElementById('qty').value);
 
-      const res = await apiFetch('/api/cart/items', {
+      const res = await apiFetch('/api/cart', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ product_id, qty })
@@ -163,7 +166,7 @@
         loadCart();
       } else {
         const err = await res.json().catch(() => ({}));
-        showMessage(err.error?.message || 'Could not add item.');
+        showMessage(err.error?.message || err.error || 'Could not add item.');
       }
     }
 
@@ -171,7 +174,7 @@
       if (e.target.tagName !== 'INPUT') return;
       const id = e.target.dataset.id;
       const qty = parseInt(e.target.value);
-      const res = await apiFetch('/api/cart/items/' + id, {
+      const res = await apiFetch('/api/cart/' + id, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ qty })
@@ -183,7 +186,7 @@
         loadCart();
       } else {
         const err = await res.json().catch(() => ({}));
-        showMessage(err.error?.message || 'Could not update quantity.');
+        showMessage(err.error?.message || err.error || 'Could not update quantity.');
         loadCart();
       }
     }
@@ -191,7 +194,7 @@
     async function handleTableClick(e) {
       if (e.target.dataset.action !== 'delete') return;
       const id = e.target.dataset.id;
-      const res = await apiFetch('/api/cart/items/' + id, { method: 'DELETE' });
+      const res = await apiFetch('/api/cart/' + id, { method: 'DELETE' });
       if (!res) return;
 
       if (res.status === 200) {
@@ -203,15 +206,11 @@
     }
 
     async function clearCart() {
-      const res = await apiFetch('/api/cart', { method: 'DELETE' });
-      if (!res) return;
-
-      if (res.status === 200) {
-        showMessage('Cart cleared.', true);
-        loadCart();
-      } else {
-        showMessage('Could not clear cart.');
+      for (const item of currentItems) {
+        await apiFetch('/api/cart/' + item.id, { method: 'DELETE' });
       }
+      showMessage('Cart cleared.', true);
+      loadCart();
     }
   </script>
 </body>
