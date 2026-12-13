@@ -5,25 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Campus Marketplace</title>
   <style>
-    body { font-family: Arial, sans-serif; margin: 0; }
-    header { padding: 16px 24px; border-bottom: 2px solid #1a4f8a; }
-    main { padding: 24px; }
+    body { font-family: Arial, sans-serif; margin: 0; color: #222; }
+    header { padding: 14px 24px; border-bottom: 2px solid #1a4f8a; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.5rem; }
+    .top-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    .tab-nav { display: flex; gap: 8px; }
+    .tab-btn { padding: 6px 12px; border: 1px solid #1a4f8a; background: #fff; color: #1a4f8a; border-radius: 4px; cursor: pointer; font-size: 0.95rem; }
+    .tab-btn.active { background: #1a4f8a; color: #fff; }
+    main { padding: 24px; max-width: 1100px; margin: 0 auto; }
     .error-banner { background: #fdecea; color: #b71c1c; border: 1px solid #f5c6c0;
       padding: 10px 14px; border-radius: 4px; margin: 12px 0; display: none; }
-    .products { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
-    .card { border: 1px solid #ccc; border-radius: 6px; padding: 12px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .products { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .card { border: 1px solid #ccc; border-radius: 6px; padding: 14px; }
+    .card h3 { margin-top: 0; }
+    button { cursor: pointer; }
   </style>
 </head>
 <body>
   <header>
     <h1>Campus Marketplace</h1>
-    <nav id="nav"></nav>
+    <div class="top-bar">
+      <nav class="tab-nav" aria-label="Sections">
+        <button type="button" class="tab-btn active" data-tab="products" onclick="switchTab('products')">Products</button>
+        <button type="button" class="tab-btn" data-tab="cart" onclick="switchTab('cart')">Cart</button>
+        <button type="button" class="tab-btn" data-tab="orders" onclick="switchTab('orders')">Orders</button>
+        <button type="button" class="tab-btn" id="admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" style="display: none;">Admin</button>
+      </nav>
+      <nav id="nav" aria-label="Account"></nav>
+    </div>
   </header>
   <main>
     <div id="error-banner" class="error-banner" role="alert"></div>
-    <section id="app">
+
+    <section id="tab-products" class="tab-panel active">
       <h2>Products</h2>
       <div id="product-list" class="products"></div>
+    </section>
+
+    <section id="tab-cart" class="tab-panel">
+      <h2>Cart</h2>
+      <div id="cart-box"></div>
+    </section>
+
+    <section id="tab-orders" class="tab-panel">
+      <h2>My Orders</h2>
+      <div id="orders-box"></div>
+    </section>
+
+    <section id="tab-admin" class="tab-panel">
+      <h2>Admin</h2>
+      <div id="admin-box"></div>
     </section>
   </main>
   <script src="app.js"></script>
