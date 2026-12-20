@@ -3,21 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Browse the product catalog.">
-<<<<<<< HEAD
   <link rel="stylesheet" href="styl.css">
   <title>Product Catalog</title>
-  
-=======
-  <link rel="stylesheet" href="style.css">
-  <title>Product Catalog</title>
-  <nav>
-  <a href="index.html">store front</a>
-      <a href="cart-m3/cart.html">my cart</a>
-      <a href="orders-m4/checkout.html">checkout</a>
-      <a href="orders-m4/history.html">my orders</a>
-    </nav>
->>>>>>> f95f0e754a046249bd292bdbc59380d1ba0c47eb
 </head>
 <body>
   <header>
@@ -30,23 +17,18 @@
 
     <section class="search">
       <h2>Search</h2>
-<<<<<<< HEAD
-      <form method="get" action="/api/catalog/products">
-=======
-      <form id="search-form" method="get" action="/api/catalog/products">
-
->>>>>>> f95f0e754a046249bd292bdbc59380d1ba0c47eb
+      <form id="catalog-form" method="get" action="/api/catalog/products">
         <fieldset>
           <legend>Find Products</legend>
 
           <div class="field">
-            <label for="q">Search</label>
-            <input type="text" id="q" name="q" placeholder="e.g. notebook">
+            <label for="catalog-q">Search</label>
+            <input type="text" id="catalog-q" name="q" placeholder="e.g. notebook">
           </div>
 
           <div class="field">
-            <label for="category_id">Category</label>
-            <select id="category_id" name="category_id">
+            <label for="catalog-category">Category</label>
+            <select id="catalog-category" name="category_id">
               <option value="">All</option>
               <option value="1">Stationery</option>
               <option value="2">Electronics</option>
@@ -62,7 +44,7 @@
 
     <section>
       <h2 class="section-title">Products</h2>
-      <div id="product-list"></div>
+      <div id="catalog-list"></div>
     </section>
   </main>
 
@@ -71,11 +53,9 @@
   </footer>
 
   <script src="/app.js"></script>
-<<<<<<< HEAD
-</body>
-</html>
-=======
   <script src="catalog.js"></script>
+  <script>
+    loadCatalog();
+  </script>
 </body>
 </html>
->>>>>>> f95f0e754a046249bd292bdbc59380d1ba0c47eb

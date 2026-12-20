@@ -27,6 +27,8 @@ function switchTab(tabName) {
     loadCart();
   } else if (tabName === 'orders') {
     loadOrders();
+  }else if (tabName === 'catalog') {
+   loadCatalog();
   } else if (tabName === 'admin' && currentUser && currentUser.is_admin === 1) {
     renderAdminBox();
   }
@@ -173,6 +175,7 @@ async function removeCart(id) {
   loadCart();
 }
 
+
 async function placeOrder() {
   hideBanner();
   var res = await apiFetch('/api/orders', { method: 'POST' });
@@ -221,3 +224,31 @@ document.addEventListener('DOMContentLoaded', function () {
   checkUser();
   loadProducts();
 });
+async function loadCatalog() {
+  var params = new URLSearchParams({
+    q: document.getElementById('catalog-q').value,
+    category_id: document.getElementById('catalog-category').value
+  });
+
+  var res = await apiFetch('/api/catalog/products?' + params.toString());
+  if (!res) return;
+  var body = await res.json();
+  var list = document.getElementById('catalog-list');
+  if (!list || !body.data) return;
+
+  if (body.data.length === 0) {
+    list.innerHTML = '<p>No products found.</p>';
+    return;
+  }
+
+  var html = '';
+  for (var i = 0; i < body.data.length; i++) {
+    var p = body.data[i];
+    html += '<div class="card">';
+    html += '<h3>' + escapeHtml(p.name) + '</h3>';
+    html += '<p>$' + Number(p.price).toFixed(2) + ' (Stock: ' + p.stock + ')</p>';
+    html += '<button type="button" onclick="addCart(' + p.id + ')">Add to Cart</button>';
+    html += '</div>';
+  }
+  list.innerHTML = html;
+}
