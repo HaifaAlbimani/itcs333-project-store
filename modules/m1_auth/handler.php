@@ -80,11 +80,11 @@ if ($rest === '/register' && $method === 'POST') {
     }
 
    
-   $newId = (int)db_insert_and_get_id($pdo, 'users', [
-        'username' => $username,
-        'password_hash' => password_hash($password, PASSWORD_DEFAULT),
-        'is_admin' => $isAdmin,
-    ]);
+   $newId = (int)db_insert_and_get_id($pdo, 'users',
+    ['id' => (int)$pdo->query('SELECT COALESCE(MAX(id), 0) + 1 FROM users')->fetchColumn(),
+     'username' => $username,
+      'password_hash' => password_hash($password, PASSWORD_DEFAULT), 
+    'is_admin' => $isAdmin]);
 
     $_SESSION['user_id']=$newId;
     $_SESSION['username']=$username;

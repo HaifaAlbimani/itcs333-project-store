@@ -4,12 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Campus Marketplace</title>
-    <nav>
-       <a href="m2_catalog/catalog.html">catalog</a>
-      <a href="cart-m3/cart.html">my cart</a>
-      <a href="orders-m4/checkout.html">checkout</a>
-      <a href="orders-m4/history.html">my orders</a>
-    </nav>
+   
+
   <style>
     body { font-family: Arial, sans-serif; margin: 0; color: #222; }
     header { padding: 14px 24px; border-bottom: 2px solid #1a4f8a; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -37,6 +33,7 @@
         <button type="button" class="tab-btn active" data-tab="products" onclick="switchTab('products')">Products</button>
         <button type="button" class="tab-btn" data-tab="cart" onclick="switchTab('cart')">Cart</button>
         <button type="button" class="tab-btn" data-tab="orders" onclick="switchTab('orders')">Orders</button>
+        <button type="button" class="tab-btn" data-tab="catalog" onclick="switchTab('catalog')">catalog</button>
         <button type="button" class="tab-btn" id="admin-tab-btn" data-tab="admin" onclick="switchTab('admin')" style="display: none;">Admin</button>
       </nav>
       <nav id="nav" aria-label="Account"></nav>
@@ -59,12 +56,33 @@
       <h2>My Orders</h2>
       <div id="orders-box"></div>
     </section>
+<section id="tab-catalog" class="tab-panel">
+  <h2>Catalog</h2>
 
+  <form id="catalog-form" class="search-form" method="get" action="/api/catalog/products">
+    <label for="catalog-q">Search</label>
+    <input type="text" id="catalog-q" name="q" placeholder="e.g. notebook">
+
+    <label for="catalog-category">Category</label>
+    <select id="catalog-category" name="category_id">
+      <option value="">All</option>
+      <option value="1">Stationery</option>
+      <option value="2">Electronics</option>
+      <option value="3">Books</option>
+    </select>
+
+    <button type="submit">Search</button>
+    <button type="reset">Reset</button>
+  </form>
+
+  <div id="catalog-list" class="products"></div>
+</section>
     <section id="tab-admin" class="tab-panel">
       <h2>Admin</h2>
       <div id="admin-box"></div>
     </section>
   </main>
   <script src="app.js"></script>
+  <script src="m2_catalog/catalog.js"></script>
 </body>
 </html>
