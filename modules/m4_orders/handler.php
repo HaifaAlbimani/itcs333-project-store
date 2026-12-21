@@ -18,12 +18,13 @@ function m4_require_user(): int
 if ($method === 'POST' && $rest === '') {
     $userId = m4_require_user();
 
-    // 1. Read the cart
+    // 1. Read the cart and combine duplicate products
     $stmt = $pdo->prepare(
-        'SELECT c.product_id, c.qty, p.price, p.stock, p.name
+        'SELECT c.product_id, SUM(c.qty) AS qty, p.price, p.stock, p.name
          FROM cart_items c
          JOIN products p ON p.id = c.product_id
-         WHERE c.user_id = ?'
+         WHERE c.user_id = ?
+         GROUP BY c.product_id, p.price, p.stock, p.name'
     );
     $stmt->execute([$userId]);
     $cartItems = $stmt->fetchAll();
