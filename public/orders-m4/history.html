@@ -7,34 +7,118 @@
 </head>
 <body>
     <nav>
-        <a href="../index.html">Home</a> | 
-        <a href="../cart-m3/index.html">Cart</a> | 
+        <a href="../index.html">Home</a> |
+        <a href="../cart-m3/index.html">Cart</a> |
         <a href="checkout.html">Checkout</a>
     </nav>
     <hr>
 
     <h1>My Orders</h1>
     <div id="ordersList">Loading...</div>
+    <div id="orderDetails"></div>
 
     <script>
+        let openOrderId = null;
+
         fetch('/api/orders')
-            .then(res => res.json())
+            .then(res => {
+                if (!res.ok) {
+                    throw new Error('Failed to load orders');
+                }
+                return res.json();
+            })
             .then(data => {
                 const list = document.getElementById('ordersList');
+
                 if (!data.data || data.data.length === 0) {
                     list.innerHTML = "<p>No orders yet.</p>";
                     return;
                 }
+
                 let html = "<ul>";
+
                 data.data.forEach(o => {
-                    html += `<li>Order #${o.id} - Total: ${o.total}</li>`;
+                    html += `<li>
+                        Order #${o.id} - Total: $${Number(o.total).toFixed(2)}
+                        <button type="button"
+                                id="detailsBtn-${o.id}"
+                                class="details-btn"
+                                onclick="showOrderDetails(${o.id})">
+                            View Details
+                        </button>
+                    </li>`;
                 });
+
                 html += "</ul>";
                 list.innerHTML = html;
             })
             .catch(err => {
-                document.getElementById('ordersList').innerText = "Error loading orders";
+                document.getElementById('ordersList').innerText =
+                    "Error loading orders";
             });
+
+        function showOrderDetails(orderId) {
+            const details = document.getElementById('orderDetails');
+            const button =
+                document.getElementById('detailsBtn-' + orderId);
+
+            if (openOrderId === orderId) {
+                details.innerHTML = "";
+                openOrderId = null;
+
+                if (button) {
+                    button.innerText = "View Details";
+                }
+                return;
+            }
+
+            document.querySelectorAll('.details-btn').forEach(btn => {
+                btn.innerText = "View Details";
+            });
+
+            if (button) {
+                button.innerText = "Hide Details";
+            }
+
+            details.innerHTML = "<p>Loading order details...</p>";
+
+            fetch('/api/orders/' + orderId)
+                .then(res => {
+                    if (!res.ok) {
+                        throw new Error('Failed to load order details');
+                    }
+                    return res.json();
+                })
+                .then(order => {
+                    openOrderId = orderId;
+
+                    let html = "<h2>Order #" + order.id + " Details</h2>";
+                    html += "<p>Date: " + order.created_at + "</p>";
+                    html += "<p>Total: $" +
+                        Number(order.total).toFixed(2) + "</p>";
+                    html += "<ul>";
+
+                    order.items.forEach(item => {
+                        html += "<li>Product #" + item.product_id +
+                            " - Qty: " + item.qty +
+                            " - Unit price: $" +
+                            Number(item.unit_price).toFixed(2) +
+                            "</li>";
+                    });
+
+                    html += "</ul>";
+                    details.innerHTML = html;
+                })
+                .catch(err => {
+                    openOrderId = null;
+
+                    if (button) {
+                        button.innerText = "View Details";
+                    }
+
+                    details.innerText = "Error loading order details";
+                });
+        }
     </script>
 </body>
 </html>
